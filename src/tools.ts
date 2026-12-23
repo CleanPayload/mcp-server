@@ -589,7 +589,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "pdf_to_markdown",
     title: "PDF to Markdown & Text Extractor",
     description:
-      "PDF to Markdown & Text Extractor API: extracts text and Markdown from a remote PDF URL, with per-page text, page counts and document metadata. Use this for PDF documents only. Do not use for HTML web pages; use webpage_to_markdown instead.",
+      "PDF to Markdown & Text Extractor API: extracts text and Markdown from a public http/https PDF URL, with per-page text, page counts and document metadata. Returns Markdown plus per-page text by default and extracts up to 20 pages unless max_pages is set; pass an optional password for encrypted PDFs. Use this for PDF documents only. Do not use for HTML web pages; use webpage_to_markdown instead.",
     operations: [
       {
         key: "extract",
@@ -644,7 +644,7 @@ export const API_TOOLS: ApiToolDef[] = [
   },
 ];
 
-function paramSchema(p: ParamDef): z.ZodTypeAny {
+function paramSchema(p: ParamDef, required = false): z.ZodTypeAny {
   let s: z.ZodTypeAny;
   switch (p.type) {
     case "string":
@@ -667,7 +667,8 @@ function paramSchema(p: ParamDef): z.ZodTypeAny {
       s = z.enum((p.enum ?? []) as [string, ...string[]]);
       break;
   }
-  return s.describe(p.description).optional();
+  const described = s.describe(p.description);
+  return required ? described : described.optional();
 }
 
 /** Build the zod input shape for a tool: an `endpoint` selector plus the union of all operation parameters. */
@@ -691,15 +692,20 @@ export function buildInputShape(tool: ApiToolDef): Record<string, z.ZodTypeAny> 
       if (!prev) seen.set(p.name, p);
     }
   }
+  // A single-endpoint tool exposes no `endpoint` selector, so requiredness is unambiguous
+  // and its required parameters can be marked required in the schema.
+  const singleEndpoint = tool.operations.length === 1;
   for (const [name, p] of seen) {
-    // Requiredness depends on the selected endpoint, so every parameter is optional in the schema
-    // and checked at call time against the selected operation.
-    shape[name] = paramSchema(p);
+    // For multi-endpoint tools, requiredness depends on the selected endpoint, so every
+    // parameter is optional in the schema and checked at call time against the selected operation.
+    shape[name] = paramSchema(p, singleEndpoint && p.required === true);
   }
   return shape;
 }
 
 export function describeTool(tool: ApiToolDef, prefix: string): string {
+  // Single-endpoint tools take no `endpoint` argument, so do not tell agents to set one.
+  if (tool.operations.length === 1) return tool.description;
   const ops = tool.operations
     .map((o) => `"${o.key}" -> ${o.method} ${prefix}${o.path}`)
     .join("; ");
