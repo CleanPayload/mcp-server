@@ -79,7 +79,7 @@ export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
     {
       title: "CleanPayload API Key Usage",
       description:
-        "Check the current Direct All-Access API key's plan, quota, requests used and remaining quota (GET /v1/keys/usage). Does not count against tool results beyond one usage lookup.",
+        "CleanPayload API Key Usage: check the current Direct All-Access API key's plan, quota, requests used and remaining quota (GET /v1/keys/usage). Use this only for API key quota and usage. Do not use it to look up domains, URLs, IPs, or other web data; use the matching CleanPayload tool instead.",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: true },
     },

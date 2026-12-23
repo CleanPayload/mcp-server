@@ -41,7 +41,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "domain_email_health",
     title: "Domain & Email Health",
     description:
-      "Domain & Email Health API: registration age and expiry (RDAP), DNS records and DNS provider, MX/SPF/DMARC/BIMI email authentication, TLS certificate details, and a combined 0-100 health report. Supports bulk checks for up to 25 domains.",
+      "Domain & Email Health API: an all-in-one health report for a domain that combines registration age and expiry (RDAP), DNS records and DNS provider, MX/SPF/DMARC/BIMI email authentication, and TLS certificate details into a 0-100 health score. Supports bulk checks for up to 25 domains. Use this for a combined domain overview or for email authentication (SPF, DMARC, BIMI, MX provider). Do not use for a detailed WHOIS/RDAP registration record or domain age lookup; use whois_rdap_lookup instead. Do not use for a TLS protocol and HTTP security headers audit with a letter grade; use ssl_security_headers_auditor instead. Do not use to validate individual email addresses; use email_validator instead.",
     operations: [
       {
         key: "report",
@@ -116,7 +116,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "url_metadata_tech_stack",
     title: "URL Metadata & Tech Stack",
     description:
-      "URL Metadata & Tech Stack API: link previews (Open Graph, Twitter Cards, favicon, feeds), web technology detection (CMS, frameworks, analytics, CDN, payments), JSON-LD/Schema.org data, redirect chains with security headers, an all-in-one analysis, and bulk inspection of up to 15 URLs.",
+      "URL Metadata & Tech Stack API: link previews (Open Graph, Twitter Cards, favicon, feeds), web technology detection (CMS, frameworks, analytics, CDN, payments), an all-in-one page analysis, and bulk inspection of up to 15 URLs. Use this for link previews, tech stack detection, or a broad overview of a page. Do not use when the goal is structured data (JSON-LD, Schema.org, microdata); use structured_data_schema_extractor instead. Do not use when the goal is tracing redirects or checking link status codes; use redirect_chain_auditor instead. Do not use to extract a page's readable text content; use webpage_to_markdown instead.",
     operations: [
       {
         key: "preview",
@@ -175,7 +175,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "webpage_to_markdown",
     title: "Webpage to Markdown & Article Extractor",
     description:
-      "Webpage to Markdown & Article Extractor API: converts a web page's main content into clean, LLM-ready Markdown, extracts structured article data, splits pages into RAG-ready chunks, parses feeds, and handles bulk extraction of up to 10 URLs.",
+      "Webpage to Markdown & Article Extractor API: converts a web page's main content into clean, LLM-ready Markdown, extracts structured article data, splits pages into RAG-ready chunks, parses feeds, and handles bulk extraction of up to 10 URLs. Use this to read or extract the text content of an HTML page. Do not use for PDF documents; use pdf_to_markdown instead. Do not use for dedicated feed discovery or merging several feeds; use feed_parser instead. Do not use for link previews or tech stack detection; use url_metadata_tech_stack instead.",
     operations: [
       {
         key: "markdown",
@@ -243,7 +243,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "sec_edgar_filings",
     title: "SEC EDGAR Company & Filings",
     description:
-      "SEC EDGAR Company & Filings API: search SEC-listed companies by ticker, name or CIK, company profiles, filing history (10-K, 10-Q, 8-K...) with direct sec.gov links, normalized XBRL financials, and recent insider filings (Forms 3, 4 and 5).",
+      "SEC EDGAR Company & Filings API: search SEC-listed companies by ticker, name or CIK, company profiles, filing history (10-K, 10-Q, 8-K...) with direct sec.gov links, normalized XBRL financials, and recent insider filings (Forms 3, 4 and 5). Use this for US public company filings and financial data from the SEC. Do not use for website, domain, or IP lookups; use the matching CleanPayload web or domain tool instead.",
     operations: [
       {
         key: "company",
@@ -312,7 +312,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "ip_geolocation_threat_intel",
     title: "IP Geolocation & Threat Intel",
     description:
-      "IP Geolocation & Threat Intel API: full IP intelligence (geolocation, ASN/BGP, reverse DNS, security signals), fast fraud/abuse screening (datacenter, hosting, cloud, Tor exit, risk score), ASN details, and bulk checks of up to 25 IPv4/IPv6 addresses.",
+      "IP Geolocation & Threat Intel API: full IP intelligence (geolocation, ASN/BGP, reverse DNS, security signals), fast fraud/abuse screening (datacenter, hosting, cloud, Tor exit, risk score), ASN details, and bulk checks of up to 25 IPv4/IPv6 addresses. Use this for IP addresses and ASN numbers only. Do not use for domain registration lookups; use whois_rdap_lookup instead. Do not use for a domain's DNS, email, or SSL health; use domain_email_health instead.",
     operations: [
       {
         key: "lookup",
@@ -356,7 +356,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "website_contact_social_extractor",
     title: "Website Contact & Social Extractor",
     description:
-      "Website Contact & Social Extractor API: extracts emails, phone numbers, social profiles, feeds and contact pages from a website, with bulk extraction for up to 10 websites.",
+      "Website Contact & Social Extractor API: extracts emails, phone numbers, social profiles, feeds and contact pages from a website, with bulk extraction for up to 10 websites. Use this to find contact details published on a website. Do not use to validate a specific email address; use email_validator instead. Do not use to validate or look up a specific phone number; use phone_number_validator instead. Do not use to parse the contents of a feed; use feed_parser instead.",
     operations: [
       {
         key: "extract",
@@ -384,7 +384,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "sitemap_robots_seo_auditor",
     title: "Sitemap, Robots.txt & SEO Auditor",
     description:
-      "Sitemap, Robots.txt & SEO Auditor API: full SEO audit (robots.txt and AI-crawler rules, sitemaps, on-page signals), XML sitemap parsing to JSON, and internal/external link extraction with broken-link checks.",
+      "Sitemap, Robots.txt & SEO Auditor API: full SEO audit (robots.txt and AI-crawler rules, sitemaps, on-page signals), XML sitemap parsing to JSON, and internal/external link extraction with broken-link checks. Use this for robots.txt, sitemaps, and on-page SEO checks. Do not use to trace a URL's redirect chain or tracking parameters; use redirect_chain_auditor instead. Do not use for structured data or Schema.org markup; use structured_data_schema_extractor instead.",
     operations: [
       {
         key: "audit",
@@ -419,7 +419,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "ssl_security_headers_auditor",
     title: "SSL/TLS Certificate & Security Headers Auditor",
     description:
-      "SSL/TLS Certificate & Security Headers Auditor API: audits the TLS certificate, protocol support and HTTP security headers of a domain, summarized as a 0-100 score and letter grade, with bulk audits of up to 10 domains.",
+      "SSL/TLS Certificate & Security Headers Auditor API: audits the TLS certificate, protocol support and HTTP security headers of a domain, summarized as a 0-100 score and letter grade, with bulk audits of up to 10 domains. Use this for a dedicated TLS and security headers audit. Do not use for a combined domain health report that also covers DNS and email authentication; use domain_email_health instead. Do not use for domain registration data; use whois_rdap_lookup instead.",
     operations: [
       {
         key: "audit",
@@ -441,7 +441,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "structured_data_schema_extractor",
     title: "Structured Data & Schema.org Extractor",
     description:
-      "Structured Data & Schema.org Extractor API: extracts JSON-LD, OpenGraph, Twitter Cards and microdata from a page, with bulk extraction from up to 10 URLs.",
+      "Structured Data & Schema.org Extractor API: extracts JSON-LD, OpenGraph, Twitter Cards and microdata from a page, with bulk extraction from up to 10 URLs. Use this when the goal is the page's structured data and Schema.org markup. Do not use for link previews, tech stack detection, or an all-in-one page overview; use url_metadata_tech_stack instead. Do not use to extract the page's readable text content; use webpage_to_markdown instead.",
     operations: [
       {
         key: "extract",
@@ -463,7 +463,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "feed_parser",
     title: "RSS, Atom, Podcast & News Feed Parser",
     description:
-      "RSS, Atom, Podcast & News Feed Parser API: parses RSS, Atom, JSON Feed and podcast feeds into normalized JSON, discovers feeds on a website, and merges up to 10 feeds (deduplicated, newest first).",
+      "RSS, Atom, Podcast & News Feed Parser API: parses RSS, Atom, JSON Feed and podcast feeds into normalized JSON, discovers feeds on a website, and merges up to 10 feeds (deduplicated, newest first). Use this to parse, discover, or merge feeds. Do not use to convert an HTML article or page into Markdown; use webpage_to_markdown instead. Do not use to list sitemaps; use sitemap_robots_seo_auditor instead.",
     operations: [
       {
         key: "parse",
@@ -503,7 +503,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "email_validator",
     title: "Email Validator & Disposable Domain Checker",
     description:
-      "Email Validator & Disposable Domain Checker API: validates an email address (syntax, disposable domains, typo suggestions, role/free flags, live MX lookup, 0-100 score), with bulk validation of up to 50 addresses.",
+      "Email Validator & Disposable Domain Checker API: validates an email address (syntax, disposable domains, typo suggestions, role/free flags, live MX lookup, 0-100 score), with bulk validation of up to 50 addresses. Use this to check whether specific email addresses are valid. Do not use to audit a domain's SPF, DMARC, or BIMI email authentication; use domain_email_health instead. Do not use to find email addresses published on a website; use website_contact_social_extractor instead.",
     operations: [
       {
         key: "validate",
@@ -531,7 +531,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "whois_rdap_lookup",
     title: "WHOIS, RDAP & Domain Age Lookup",
     description:
-      "WHOIS, RDAP & Domain Age Lookup API: full WHOIS/RDAP registration record (registrar, dates, statuses, nameservers, DNSSEC) and a lightweight domain age and expiry summary.",
+      "WHOIS, RDAP & Domain Age Lookup API: full WHOIS/RDAP registration record (registrar, dates, statuses, nameservers, DNSSEC) and a lightweight domain age and expiry summary. Use this for detailed domain registration data or domain age. Do not use for DNS records, email authentication, or a combined domain health score; use domain_email_health instead. Do not use for TLS certificate or security header audits; use ssl_security_headers_auditor instead.",
     operations: [
       {
         key: "lookup",
@@ -559,7 +559,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "redirect_chain_auditor",
     title: "URL Redirect Chain & Link Auditor",
     description:
-      "URL Redirect Chain & Link Auditor API: traces the redirect chain and tracking parameters of a URL, and extracts links from a page to check their status codes.",
+      "URL Redirect Chain & Link Auditor API: traces the redirect chain and tracking parameters of a URL, and extracts links from a page to check their status codes. Use this when the goal is tracing redirects, inspecting tracking parameters, or checking link status codes. Do not use for link previews, tech stack detection, or an all-in-one page overview; use url_metadata_tech_stack instead. Do not use for robots.txt, sitemaps, or an SEO audit; use sitemap_robots_seo_auditor instead.",
     operations: [
       {
         key: "trace",
@@ -589,7 +589,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "pdf_to_markdown",
     title: "PDF to Markdown & Text Extractor",
     description:
-      "PDF to Markdown & Text Extractor API: extracts text and Markdown from a remote PDF URL, with per-page text, page counts and document metadata.",
+      "PDF to Markdown & Text Extractor API: extracts text and Markdown from a remote PDF URL, with per-page text, page counts and document metadata. Use this for PDF documents only. Do not use for HTML web pages; use webpage_to_markdown instead.",
     operations: [
       {
         key: "extract",
@@ -610,7 +610,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "phone_number_validator",
     title: "Phone Number Validator & Carrier Lookup",
     description:
-      "Phone Number Validator & Carrier Lookup API: validates, formats and looks up phone numbers (line type, location, carrier, time zones), lists supported ISO region codes, and validates up to 50 numbers in bulk.",
+      "Phone Number Validator & Carrier Lookup API: validates, formats and looks up phone numbers (line type, location, carrier, time zones), lists supported ISO region codes, and validates up to 50 numbers in bulk. Use this to validate or look up specific phone numbers. Do not use to find phone numbers published on a website; use website_contact_social_extractor instead.",
     operations: [
       {
         key: "validate",
