@@ -153,3 +153,9 @@ The smoke test starts the compiled server over stdio, checks that all 16 tools r
 ## License
 
 [MIT](LICENSE)
+
+## Glama listing
+
+[![CleanPayload MCP Server on Glama](https://glama.ai/mcp/servers/CleanPayload/mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/CleanPayload/mcp-server)
+
+The CleanPayload MCP server is listed on [Glama](https://glama.ai/mcp/servers/CleanPayload/mcp-server), where you can browse its tools, check its quality score, and try it online with the MCP Inspector before installing.
