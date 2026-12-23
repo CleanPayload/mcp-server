@@ -46,8 +46,8 @@ export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
       {
         title: tool.title,
         description: describeTool(tool, prefix),
-        inputSchema: buildInputShape(tool),
-        annotations: { readOnlyHint: true, openWorldHint: true },
+        inputSchema: buildInputShape(tool, prefix),
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
       },
       async (args: Args) => {
         const wanted = typeof args.endpoint === "string" ? args.endpoint : tool.operations[0].key;
@@ -81,7 +81,7 @@ export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
       description:
         "CleanPayload API Key Usage: check the current Direct All-Access API key's plan, quota, requests used and remaining quota (GET /v1/keys/usage). Use this only for API key quota and usage. Do not use it to look up domains, URLs, IPs, or other web data; use the matching CleanPayload tool instead.",
       inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
     },
     async () => {
       const result = await callApi(cfg, "GET", USAGE_PATH);

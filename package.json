@@ -1,7 +1,8 @@
 {
   "name": "@cleanpayload/mcp-server",
+  "mcpName": "io.github.cleanpayload/mcp-server",
   "version": "1.0.0",
-  "description": "Official MCP server for CleanPayload — give Cursor, Claude, and AI agents access to 15 structured web-data & developer APIs with one key.",
+  "description": "Official MCP server for CleanPayload: give Cursor, Claude, and AI agents access to 15 structured web-data and developer APIs with one key.",
   "type": "module",
   "bin": {
     "cleanpayload-mcp": "./lib/index.js"
@@ -10,7 +11,8 @@
   "files": [
     "lib",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "server.json"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -33,9 +35,12 @@
     "api",
     "web-scraping",
     "markdown",
-    "sec-edgar"
+    "sec-edgar",
+    "seo",
+    "whois",
+    "email-validation"
   ],
-  "author": "CleanPayload",
+  "author": "CleanPayload <contact@cleanpayload.com> (https://cleanpayload.com)",
   "license": "MIT",
   "homepage": "https://cleanpayload.com/direct-api",
   "repository": {
@@ -44,6 +49,9 @@
   },
   "bugs": {
     "url": "https://github.com/CleanPayload/mcp-server/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

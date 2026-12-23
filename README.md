@@ -4,7 +4,7 @@ Official [Model Context Protocol](https://modelcontextprotocol.io) server for [C
 
 ## What it does
 
-The server runs locally over stdio and exposes 16 tools: one tool per CleanPayload API, and `cleanpayload_usage`. Each API tool has an `endpoint` argument for choosing which of that API's endpoints to call (for example, `webpage_to_markdown` can return Markdown, a structured article, or RAG chunks). Responses are the API's JSON, returned as text.
+The server runs locally over stdio and exposes 16 tools: one tool per CleanPayload API, and `cleanpayload_usage`. Each API tool that wraps more than one endpoint has an `endpoint` argument for choosing which of that API's endpoints to call (for example, `webpage_to_markdown` can return Markdown, a structured article, or RAG chunks). Responses are the API's JSON, returned as text.
 
 Requests go to `https://api.cleanpayload.com` with your key in the `X-API-Key` header.
 
@@ -21,11 +21,13 @@ Get a Direct All-Access key at **[cleanpayload.com/direct-api](https://cleanpayl
 
 ## Setup
 
-Requires Node.js 18 or newer. Until the package is on npm, run it straight from GitHub:
+Requires Node.js 18 or newer. Run it directly with npx:
 
 ```bash
-npx -y github:CleanPayload/mcp-server
+npx -y @cleanpayload/mcp-server
 ```
+
+You can also run it straight from GitHub with `npx -y github:CleanPayload/mcp-server`.
 
 Or clone and build it:
 
@@ -48,7 +50,7 @@ Add this to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (one project):
   "mcpServers": {
     "cleanpayload": {
       "command": "npx",
-      "args": ["-y", "github:CleanPayload/mcp-server"],
+      "args": ["-y", "@cleanpayload/mcp-server"],
       "env": {
         "CLEANPAYLOAD_API_KEY": "your-cleanpayload-api-key"
       }
@@ -66,7 +68,7 @@ Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config
   "mcpServers": {
     "cleanpayload": {
       "command": "npx",
-      "args": ["-y", "github:CleanPayload/mcp-server"],
+      "args": ["-y", "@cleanpayload/mcp-server"],
       "env": {
         "CLEANPAYLOAD_API_KEY": "your-cleanpayload-api-key"
       }
@@ -84,7 +86,7 @@ Add this to `~/.codeium/windsurf/mcp_config.json`:
   "mcpServers": {
     "cleanpayload": {
       "command": "npx",
-      "args": ["-y", "github:CleanPayload/mcp-server"],
+      "args": ["-y", "@cleanpayload/mcp-server"],
       "env": {
         "CLEANPAYLOAD_API_KEY": "your-cleanpayload-api-key"
       }
@@ -112,7 +114,7 @@ If you built from a clone, use `"command": "node"` and `"args": ["/absolute/path
 | `email_validator` | Syntax, disposable domains, typo suggestions, role/free flags, MX lookup, and a 0-100 score. | `validate` (default), `bulk` |
 | `whois_rdap_lookup` | Full WHOIS/RDAP registration record, or a short domain age and expiry summary. | `lookup` (default), `age` |
 | `redirect_chain_auditor` | Trace a URL's redirect chain and tracking parameters, or check the status of links on a page. | `trace` (default), `audit` |
-| `pdf_to_markdown` | Text and Markdown from a PDF URL, with per-page text and metadata. | `extract` |
+| `pdf_to_markdown` | Text and Markdown from a PDF URL, with per-page text and metadata. | none (single endpoint) |
 | `phone_number_validator` | Validate, format, and look up phone numbers; list supported regions; bulk validation. | `validate` (default), `regions`, `bulk` |
 | `cleanpayload_usage` | Plan, quota, and remaining requests for your API key (`GET /v1/keys/usage`). | none |
 
@@ -132,6 +134,10 @@ If you built from a clone, use `"command": "node"` and `"args": ["/absolute/path
 - **402:** quota exhausted or payment required.
 - **429:** rate limit or plan quota reached; the message includes `Retry-After` when the API sends it.
 - **422 or other 4xx:** the API's JSON error is returned along with the status.
+
+## Official MCP Registry
+
+Our name in the [Official MCP Registry](https://registry.modelcontextprotocol.io) is `io.github.cleanpayload/mcp-server`. The registry metadata lives in [`server.json`](server.json).
 
 ## Development
 

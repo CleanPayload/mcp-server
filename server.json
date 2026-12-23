@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cleanpayload/mcp-server",
+  "title": "CleanPayload MCP Server",
+  "description": "Web data APIs for AI agents: domains, URLs, SEO, security, IP intel, SEC filings, and more.",
+  "repository": {
+    "url": "https://github.com/CleanPayload/mcp-server",
+    "source": "github"
+  },
+  "websiteUrl": "https://cleanpayload.com/direct-api",
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@cleanpayload/mcp-server",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CLEANPAYLOAD_API_KEY",
+          "description": "Your CleanPayload Direct All-Access API key from https://cleanpayload.com/direct-api.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "CLEANPAYLOAD_API_BASE_URL",
+          "description": "Override the API base URL. Defaults to https://api.cleanpayload.com.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "CLEANPAYLOAD_TIMEOUT_MS",
+          "description": "Request timeout in milliseconds. Defaults to 60000.",
+          "isRequired": false,
+          "format": "number"
+        }
+      ]
+    }
+  ]
+}

@@ -26,6 +26,8 @@ export interface ApiToolDef {
     operations: OperationDef[];
 }
 export declare const API_TOOLS: ApiToolDef[];
-/** Build the zod input shape for a tool: an `endpoint` selector plus the union of all operation parameters. */
-export declare function buildInputShape(tool: ApiToolDef): Record<string, z.ZodTypeAny>;
-export declare function describeTool(tool: ApiToolDef, prefix: string): string;
+/** Parameters that every endpoint of the tool needs, so they can be declared required in the schema. */
+export declare function alwaysRequiredParams(tool: ApiToolDef): Set<string>;
+/** Build the zod input shape for a tool: an \`endpoint\` selector plus the union of all operation parameters. */
+export declare function buildInputShape(tool: ApiToolDef, prefix?: string): Record<string, z.ZodTypeAny>;
+export declare function describeTool(tool: ApiToolDef, _prefix: string): string;
