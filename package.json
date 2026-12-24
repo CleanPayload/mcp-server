@@ -1,11 +1,11 @@
 {
   "name": "@cleanpayload/mcp-server",
-  "mcpName": "io.github.cleanpayload/mcp-server",
-  "version": "1.0.0",
+  "mcpName": "io.github.CleanPayload/mcp-server",
+  "version": "1.0.1",
   "description": "Official MCP server for CleanPayload: give Cursor, Claude, and AI agents access to 15 structured web-data and developer APIs with one key.",
   "type": "module",
   "bin": {
-    "cleanpayload-mcp": "./lib/index.js"
+    "cleanpayload-mcp": "lib/index.js"
   },
   "main": "./lib/index.js",
   "files": [

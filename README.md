@@ -137,7 +137,7 @@ If you built from a clone, use `"command": "node"` and `"args": ["/absolute/path
 
 ## Official MCP Registry
 
-Our name in the [Official MCP Registry](https://registry.modelcontextprotocol.io) is `io.github.cleanpayload/mcp-server`. The registry metadata lives in [`server.json`](server.json).
+Our name in the [Official MCP Registry](https://registry.modelcontextprotocol.io) is `io.github.CleanPayload/mcp-server`. The registry metadata lives in [`server.json`](server.json).
 
 ## Development
 
