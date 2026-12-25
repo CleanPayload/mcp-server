@@ -1,6 +1,6 @@
 export const DEFAULT_BASE_URL = "https://api.cleanpayload.com";
 export const DIRECT_API_URL = "https://cleanpayload.com/direct-api";
-export const VERSION = "1.0.1";
+export const VERSION = "1.0.2";
 
 export interface ClientConfig {
   apiKey?: string;
