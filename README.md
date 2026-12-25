@@ -1,5 +1,7 @@
 # CleanPayload MCP Server
 
+[![M8ven Verified](https://m8ven.ai/badge/mcp/cleanpayload/mcp-server?variant=verified)](https://m8ven.ai/mcp/cleanpayload/mcp-server?s=readme)
+
 Official [Model Context Protocol](https://modelcontextprotocol.io) server for [CleanPayload](https://cleanpayload.com). One Direct All-Access API key gives Cursor, Claude Desktop, Windsurf, and other MCP clients access to all 15 CleanPayload web-data and developer APIs, plus a usage check so an agent can see how much quota is left.
 
 ## What it does
