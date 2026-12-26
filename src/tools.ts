@@ -41,7 +41,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "domain_email_health",
     title: "Domain & Email Health",
     description:
-      "Domain & Email Health API: an all-in-one health report for a domain that combines registration age and expiry (RDAP), DNS records and DNS provider, MX/SPF/DMARC/BIMI email authentication, and TLS certificate details into a 0-100 health score. Supports bulk checks for up to 25 domains. Use this for a combined domain overview or for email authentication (SPF, DMARC, BIMI, MX provider). Do not use for a detailed WHOIS/RDAP registration record or domain age lookup; use whois_rdap_lookup instead. Do not use for a TLS protocol and HTTP security headers audit with a letter grade; use ssl_security_headers_auditor instead. Do not use to validate individual email addresses; use email_validator instead.",
+      "Domain & Email Health API: an all-in-one health report for a domain that combines registration age and expiry (RDAP), DNS records and DNS provider, MX/SPF/DMARC/BIMI email authentication, and TLS certificate details into a 0-100 health score. Supports bulk checks for up to 25 domains. Use this for a combined domain overview or for email authentication (SPF, DMARC, BIMI, MX provider). Do not use for a detailed WHOIS/RDAP registration record or domain age lookup; use whois_rdap_lookup instead. Do not use for a TLS protocol and HTTP security headers audit with a letter grade; use ssl_security_headers_auditor instead. The bundled `ssl` and `dns` endpoints stay available for compatibility: use them only when you are already working within this domain health API family, and prefer ssl_security_headers_auditor when a TLS and security headers audit is the primary goal. Do not use to validate individual email addresses; use email_validator instead.",
     operations: [
       {
         key: "report",
@@ -67,7 +67,7 @@ export const API_TOOLS: ApiToolDef[] = [
         key: "dns",
         method: "GET",
         path: "/v1/dns",
-        description: "DNS records (A, AAAA, MX, NS, TXT, CAA, CNAME, SOA) and the DNS provider.",
+        description: "DNS records (A, AAAA, MX, NS, TXT, CAA, CNAME, SOA) and the DNS provider. Bundled sub-check of the domain health API; use it only when staying within the domain_email_health family.",
         query: [
           { name: "domain", type: "string", description: "Domain, URL or email address.", required: true },
           { name: "types", type: "string", description: "Comma-separated record types: A,AAAA,MX,NS,TXT,CAA,CNAME,SOA." },
@@ -88,7 +88,7 @@ export const API_TOOLS: ApiToolDef[] = [
         key: "ssl",
         method: "GET",
         path: "/v1/ssl",
-        description: "TLS certificate details: validity, issuer, expiry, SANs, TLS version and cipher.",
+        description: "TLS certificate details: validity, issuer, expiry, SANs, TLS version and cipher. Bundled sub-check of the domain health API; when a TLS and security headers audit is the primary goal, use ssl_security_headers_auditor instead, and use this endpoint only when staying within the domain_email_health family.",
         query: [
           { name: "host", type: "string", description: "Hostname to check, e.g. stripe.com.", required: true },
           { name: "port", type: "integer", description: "TLS port: one of 443, 8443, 465, 993, 995. Default 443." },
@@ -116,7 +116,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "url_metadata_tech_stack",
     title: "URL Metadata & Tech Stack",
     description:
-      "URL Metadata & Tech Stack API: link previews (Open Graph, Twitter Cards, favicon, feeds), web technology detection (CMS, frameworks, analytics, CDN, payments), an all-in-one page analysis, and bulk inspection of up to 15 URLs. Pass the page in `url` for preview, tech, schema, redirects and analyze, or a `urls` array for bulk. Returns the API's JSON for the selected report, for example Open Graph and Twitter Card fields for a preview, detected technologies grouped by category, or the hop-by-hop redirect chain. Set `fresh` to true to bypass the cache and fetch live data. Read-only: it only fetches public pages, and each call counts toward the API key's quota and rate limit. Use this for link previews, tech stack detection, or a broad overview of a page. Do not use when the goal is structured data (JSON-LD, Schema.org, microdata); use structured_data_schema_extractor instead. Do not use when the goal is tracing redirects or checking link status codes; use redirect_chain_auditor instead. Do not use to extract a page's readable text content; use webpage_to_markdown instead.",
+      "URL Metadata & Tech Stack API: link previews (Open Graph, Twitter Cards, favicon, feeds), web technology detection (CMS, frameworks, analytics, CDN, payments), an all-in-one page analysis, and bulk inspection of up to 15 URLs. Pass the page in `url` for preview, tech, schema, redirects and analyze, or a `urls` array for bulk. Returns the API's JSON for the selected report, for example Open Graph and Twitter Card fields for a preview, detected technologies grouped by category, or the hop-by-hop redirect chain. Set `fresh` to true to bypass the cache and fetch live data. Read-only: it only fetches public pages, and each call counts toward the API key's quota and rate limit. Use this for link previews, tech stack detection, or a broad overview of a page. Do not use when the goal is structured data (JSON-LD, Schema.org, microdata); use structured_data_schema_extractor instead. Do not use when the goal is tracing redirects or checking link status codes; use redirect_chain_auditor instead. Do not use to extract a page's readable text content; use webpage_to_markdown instead. The bundled `schema` and `redirects` endpoints stay available for compatibility: use them only when you are already working within this URL metadata API family, and prefer the dedicated tool when structured data or redirect tracing is the primary goal.",
     operations: [
       {
         key: "preview",
@@ -136,14 +136,14 @@ export const API_TOOLS: ApiToolDef[] = [
         key: "schema",
         method: "GET",
         path: "/v1/schema",
-        description: "JSON-LD / Schema.org data, headings, word count, reading time and link counts.",
+        description: "JSON-LD / Schema.org data, headings, word count, reading time and link counts. Bundled sub-endpoint of the URL metadata API; when structured data extraction is the primary goal, use structured_data_schema_extractor instead, and use this endpoint only when staying within the url_metadata_tech_stack family.",
         query: [{ name: "url", type: "string", description: "Full URL to inspect.", required: true }, fresh()],
       },
       {
         key: "redirects",
         method: "GET",
         path: "/v1/redirects",
-        description: "Trace the redirect chain hop by hop and audit security headers.",
+        description: "Trace the redirect chain hop by hop and audit security headers. Bundled sub-endpoint of the URL metadata API; when tracing redirects or checking link status codes is the primary goal, use redirect_chain_auditor instead, and use this endpoint only when staying within the url_metadata_tech_stack family.",
         query: [{ name: "url", type: "string", description: "Full URL to inspect.", required: true }, fresh()],
       },
       {
@@ -175,7 +175,7 @@ export const API_TOOLS: ApiToolDef[] = [
     name: "webpage_to_markdown",
     title: "Webpage to Markdown & Article Extractor",
     description:
-      "Webpage to Markdown & Article Extractor API: converts a web page's main content into clean, LLM-ready Markdown, extracts structured article data, splits pages into RAG-ready chunks, parses feeds, and handles bulk extraction of up to 10 URLs. Use this to read or extract the text content of an HTML page. Do not use for PDF documents; use pdf_to_markdown instead. Do not use for dedicated feed discovery or merging several feeds; use feed_parser instead. Do not use for link previews or tech stack detection; use url_metadata_tech_stack instead.",
+      "Webpage to Markdown & Article Extractor API: converts a web page's main content into clean, LLM-ready Markdown, extracts structured article data, splits pages into RAG-ready chunks, parses feeds, and handles bulk extraction of up to 10 URLs. Use this to read or extract the text content of an HTML page. Do not use for PDF documents; use pdf_to_markdown instead. Do not use for dedicated feed discovery or merging several feeds; use feed_parser instead. Do not use for link previews or tech stack detection; use url_metadata_tech_stack instead. The bundled `feed` endpoint stays available for compatibility: use it only when you are already working within this webpage reader API family, and prefer feed_parser when parsing, discovering, or merging feeds is the primary goal.",
     operations: [
       {
         key: "markdown",
@@ -214,7 +214,7 @@ export const API_TOOLS: ApiToolDef[] = [
         key: "feed",
         method: "GET",
         path: "/v1/feed",
-        description: "Parse an RSS 2.0 / Atom / JSON feed (auto-discovers the feed of an HTML page).",
+        description: "Parse an RSS 2.0 / Atom / JSON feed (auto-discovers the feed of an HTML page). Bundled sub-endpoint of the webpage reader API; when parsing, discovering, or merging feeds is the primary goal, use feed_parser instead, and use this endpoint only when staying within the webpage_to_markdown family.",
         query: [
           { name: "url", type: "string", description: "Feed or page URL.", required: true },
           { name: "limit", type: "integer", description: "Maximum items to return. Default 20." },

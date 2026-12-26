@@ -35,6 +35,24 @@ jobs:
       - name: Validate server.json
         run: ./mcp-publisher validate
 
+      # The registry checks that the npm package version in server.json exists.
+      # When a release is published, the npm publish workflow runs alongside this one,
+      # so wait until that version is available on npm before publishing.
+      - name: Wait for the npm package version
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./server.json').packages[0].version")"
+          for attempt in $(seq 1 60); do
+            if npm view "@cleanpayload/mcp-server@${version}" version >/dev/null 2>&1; then
+              echo "@cleanpayload/mcp-server@${version} is available on npm."
+              exit 0
+            fi
+            echo "Attempt ${attempt}: @cleanpayload/mcp-server@${version} is not on npm yet; waiting 10 seconds."
+            sleep 10
+          done
+          echo "@cleanpayload/mcp-server@${version} did not appear on npm within 10 minutes."
+          exit 1
+
       - name: Log in to the MCP Registry with GitHub OIDC
         run: ./mcp-publisher login github-oidc
 
