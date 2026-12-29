@@ -98,13 +98,16 @@ class McpClient {
 // Local mock of the CleanPayload API.
 const seen = [];
 let mockStatus = 200;
+let mockBody = null;
+let mockDelay = 0;
 const mock = createServer((req, res) => {
   let body = "";
   req.on("data", (c) => (body += c));
   req.on("end", () => {
-    seen.push({ method: req.method, url: req.url, key: req.headers["x-api-key"], body });
+    seen.push({ method: req.method, url: req.url, key: req.headers["x-api-key"], body, ua: req.headers["user-agent"] });
+    if (mockDelay) return void setTimeout(() => res.end("{}"), mockDelay);
     res.writeHead(mockStatus, { "content-type": "application/json", ...(mockStatus === 429 ? { "retry-after": "30" } : {}) });
-    res.end(JSON.stringify({ mock: true, path: req.url, status: mockStatus }));
+    res.end(typeof mockBody === "string" ? mockBody : JSON.stringify(mockBody || { mock: true, path: req.url, status: mockStatus }));
   });
 });
 await new Promise((r) => mock.listen(0, "127.0.0.1", r));
@@ -191,6 +194,159 @@ seen.length = 0;
 await c3.call("sec_edgar_filings", { ticker: "AAPL" });
 check(seen[0]?.url === "/edgar/v1/company?ticker=AAPL", "CLEANPAYLOAD_ROUTE_PREFIXES override works");
 c3.close();
+
+// 4. Coverage of every endpoint, validation, error guidance and version consistency.
+console.log("\n4. Release metadata and stdio client (MCP SDK)");
+{
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { StdioClientTransport } = await import("@modelcontextprotocol/sdk/client/stdio.js");
+  const { API_TOOLS, paramsOf } = await import("../lib/tools.js");
+  const { DEFAULT_ROUTE_PREFIXES } = await import("../lib/routes.js");
+  const { loadConfig, callApi } = await import("../lib/client.js");
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const reg = JSON.parse(fs.readFileSync(path.join(root, "server.json"), "utf8"));
+  check(init.result.serverInfo.version === pkg.version && reg.version === pkg.version && reg.packages[0].version === pkg.version, "server, package.json and server.json versions match (" + pkg.version + ")");
+  check(/endpoint/.test(init.result.instructions || ""), "server instructions are present");
+  for (const t of tools) {
+    const a = t.annotations || {};
+    const props = Object.values(t.inputSchema.properties);
+    check(t.title && a.readOnlyHint === true && a.destructiveHint === false && a.idempotentHint === true && a.openWorldHint === true && props.every((p) => p.description), "annotations and parameter descriptions for " + t.name);
+    check(t.description.length < 1200 && !JSON.stringify(t).includes("\u2014"), "description length and style for " + t.name);
+  }
+
+  const connect = async (key) => {
+    const client = new Client({ name: "smoke-sdk", version: "1.0.0" });
+    const env = { PATH: process.env.PATH, CLEANPAYLOAD_API_BASE_URL: mockBase };
+    if (key) env.CLEANPAYLOAD_API_KEY = key;
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [entry], env, stderr: "ignore" }));
+    await client.listTools();
+    return client;
+  };
+  const withKey = await connect("test-key");
+  const noKey = await connect("");
+  const samples = { domain: "stripe.com", host: "stripe.com", url: "https://example.com", ticker: "AAPL", q: "apple", ip: "8.8.8.8", email: "a@example.com", phone: "+14155552671" };
+  let ops = 0;
+  for (const t of API_TOOLS) {
+    for (const op of t.operations) {
+      ops++;
+      const args = { ...(op.example || {}) };
+      if (!op.example && t.operations.length > 1) args.endpoint = op.key;
+      for (const p of paramsOf(op)) {
+        if ((p.required || op.oneOf?.[0] === p.name) && args[p.name] === undefined) args[p.name] = p.type === "string[]" ? [samples.domain] : samples[p.name];
+      }
+      if (op.example) {
+        // The advertised example must be accepted verbatim.
+        const bare = await withKey.callTool({ name: t.name, arguments: op.example });
+        check(!bare.isError, "example for " + t.name + " works");
+      }
+      seen.length = 0;
+      const r = await withKey.callTool({ name: t.name, arguments: args });
+      const hit = seen[0];
+      const good = !r.isError && hit && hit.method === op.method && hit.url.split("?")[0] === DEFAULT_ROUTE_PREFIXES[t.name] + op.path && hit.ua === "cleanpayload-mcp-server/" + pkg.version;
+      const r0 = await noKey.callTool({ name: t.name, arguments: args });
+      const err = r0.isError ? JSON.parse(r0.content[0].text) : {};
+      check(good, t.name + ":" + op.key + " routes with the right User-Agent");
+      check(err.code === "missing_api_key" && /direct-api/.test(err.get_api_key) && /playground/.test(err.free_playground), t.name + ":" + op.key + " explains a missing key");
+    }
+  }
+  check(ops === 48, "every endpoint exercised (got " + ops + ")");
+
+  const run = async (name, args) => {
+    seen.length = 0;
+    try {
+      const r = await withKey.callTool({ name, arguments: args });
+      return { isError: !!r.isError, text: r.content[0].text, hit: seen[0] };
+    } catch (e) {
+      return { isError: true, text: String(e.message), hit: seen[0] };
+    }
+  };
+
+  console.log("\n5. Validation and endpoint inference");
+  const bad = [
+    ["feed_parser", { url: "https://a.com/rss", limit: 300 }, /1-200/],
+    ["feed_parser", { endpoint: "aggregate", urls: ["https://a.com/rss"], limit: 501 }, /out of range/],
+    ["feed_parser", { endpoint: "nope", url: "https://a.com" }, /parse, discover, aggregate/],
+    ["sec_edgar_filings", {}, /ticker or cik/],
+    ["sec_edgar_filings", { endpoint: "filings" }, /"endpoint":"filings"/],
+    ["sec_edgar_filings", { endpoint: "search", q: "a", limit: 60 }, /1-50/],
+    ["sec_edgar_filings", { ticker: "apple inc incorporated usa" }, /"search"/],
+    ["sec_edgar_filings", { cik: "AAPL" }, /numeric SEC CIK/],
+    ["ip_geolocation_threat_intel", { ip: "example.com" }, /domain_email_health/],
+    ["ip_geolocation_threat_intel", { endpoint: "asn", asn: "google" }, /AS15169/],
+    ["webpage_to_markdown", { endpoint: "chunks", url: "https://a.com", chunk_size: 200 }, /between 0 and 100/],
+    ["domain_email_health", { endpoint: "ssl", host: "a.com", port: 80 }, /8443/],
+    ["domain_email_health", { endpoint: "dns", domain: "a.com", types: "A,SRV" }, /SRV/],
+    ["domain_email_health", { endpoint: "bulk", domains: ["a.com"], checks: ["tls"] }, /Allowed values/],
+    ["pdf_to_markdown", { url: "/tmp/a.pdf" }, /local file path/],
+    ["pdf_to_markdown", { url: "file:///tmp/a.pdf" }, /http or https/],
+    ["pdf_to_markdown", {}, /missing required argument/],
+    ["pdf_to_markdown", { url: "https://a.com/a.pdf", max_pages: "5" }, /expected an integer/],
+    ["redirect_chain_auditor", { endpoint: "audit", url: "https://a.com", max_links: 26 }, /1-25/],
+    ["email_validator", { endpoint: "bulk", emails: Array(51).fill("a@b.com") }, /at most 50/],
+    ["email_validator", { endpoint: "bulk", email: "a@b.com" }, /Did you mean endpoint "validate"/],
+    ["email_validator", { endpoint: "bulk", emails: "a@b.com" }, /array of strings/],
+    ["whois_rdap_lookup", { domain: "   " }, /Missing required argument/],
+    ["sec_edgar_filings", { endpoint: "financials", ticker: "AAPL", period: "monthly" }, /invalid option/],
+  ];
+  for (const [name, args, re] of bad) {
+    const r = await run(name, args);
+    check(r.isError && !r.hit && re.test(r.text), name + " rejects " + JSON.stringify(args).slice(0, 70) + (r.isError && re.test(r.text) ? "" : " -> " + r.text));
+  }
+  const good = [
+    ["feed_parser", { endpoint: "aggregate", urls: ["https://a.com/rss"], limit: 500 }, "/feeds/aggregate"],
+    ["sec_edgar_filings", { endpoint: "filings", cik: "CIK0000320193", limit: 100 }, "/sec/v1/filings"],
+    ["sec_edgar_filings", { q: "apple" }, "/sec/v1/search"],
+    ["ip_geolocation_threat_intel", { asn: "AS15169" }, "/ip/v1/asn"],
+    ["ip_geolocation_threat_intel", { ips: ["1.1.1.1"] }, "/ip/v1/bulk"],
+    ["ip_geolocation_threat_intel", {}, "/ip/v1/lookup"],
+    ["ip_geolocation_threat_intel", { ip: "[2606:4700:4700::1111]" }, "/ip/v1/lookup"],
+    ["email_validator", { emails: ["a@b.com"] }, "/email/v1/bulk"],
+    ["email_validator", { email: "definitely not an email" }, "/email/v1/validate"],
+    ["domain_email_health", { host: "a.com" }, "/v1/ssl"],
+    ["webpage_to_markdown", { url: "example.com:443/x" }, "/reader/v1/markdown"],
+    ["webpage_to_markdown", { endpoint: "bulk", urls: ["https://a.com"], chunk_size: 200 }, "/reader/v1/bulk"],
+  ];
+  for (const [name, args, p] of good) {
+    const r = await run(name, args);
+    check(!r.isError && r.hit?.url.split("?")[0] === p, name + " accepts " + JSON.stringify(args));
+  }
+  let r = await run("phone_number_validator", { endpoint: "bulk", numbers: ["020 7946 0958"], region: "GB" });
+  check(JSON.parse(r.hit.body).default_region === "GB", "phone region carries over to default_region");
+  r = await run("pdf_to_markdown", { url: "https://a.com/a.pdf", password: "pw" });
+  check(r.hit.method === "POST" && !r.hit.url.includes("pw") && JSON.parse(r.hit.body).password === "pw", "PDF password is kept out of the URL");
+
+  console.log("\n6. API error guidance");
+  const errs = [
+    [402, { error: "quota_exceeded" }, /quota exhausted.*playground/],
+    [402, { error: "subscription_inactive" }, /subscription is not active/],
+    [404, { error: "company_not_found" }, /endpoint "search"/],
+    [422, { error: "not_a_feed" }, /endpoint "discover"/],
+    [422, { detail: { error: "invalid_request" } }, /Fix the arguments/],
+    [429, { detail: "Too many requests" }, /retry after 30 seconds/],
+    [503, { error: "x" }, /cleanpayload.com\/status/],
+    [500, "<html>oops</html>", /^(?!.*oops)[\s\S]*HTTP 500/],
+  ];
+  for (const [status, b, re] of errs) {
+    mockStatus = status;
+    mockBody = b;
+    const res = await run("whois_rdap_lookup", { domain: "a.com" });
+    check(res.isError && re.test(res.text), "HTTP " + status + " guidance: " + res.text.split("\n")[0].slice(0, 60));
+  }
+  mockStatus = 200;
+  mockBody = null;
+  const placeholder = await callApi(loadConfig({ CLEANPAYLOAD_API_KEY: "your-cleanpayload-api-key" }), "GET", "/v1/keys/usage");
+  check(!placeholder.ok && /placeholder/.test(placeholder.text), "placeholder key is caught");
+  const badBase = await callApi({ apiKey: "k", baseUrl: "nope", timeoutMs: 1000 }, "GET", "/x");
+  check(!badBase.ok && /CLEANPAYLOAD_API_BASE_URL/.test(badBase.text), "invalid base URL is explained");
+  mockDelay = 300;
+  const slow = await callApi({ apiKey: "k", baseUrl: mockBase, timeoutMs: 50 }, "GET", "/x");
+  mockDelay = 0;
+  check(!slow.ok && /timed out/.test(slow.text) && /CLEANPAYLOAD_TIMEOUT_MS/.test(slow.text), "timeout is explained");
+
+  await withKey.close();
+  await noKey.close();
+}
 
 mock.close();
 console.log("\n" + (failures ? failures + " check(s) FAILED" : "All smoke checks passed"));
