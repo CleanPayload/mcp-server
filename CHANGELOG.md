@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-30)
+
+- Corrected the README, server instructions, tool descriptions and quota error guidance to explain that a bulk call uses one request per item, including each feed in `feed_parser` aggregate. Bulk calls still save round trips and use only one slot of the per-minute limit.
+- Wording-only release. Tool names, arguments, behavior and pricing are unchanged.
+
 ## 1.1.0 (2026-12-28)
 
 This release helps AI agents choose the right CleanPayload tool and call it correctly the first time. All tool names, arguments, and endpoints stay the same, and valid calls return the same results as before.

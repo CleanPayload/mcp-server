@@ -3,7 +3,7 @@ export declare const DIRECT_API_URL = "https://cleanpayload.com/direct-api";
 export declare const PRICING_URL: string;
 export declare const PLAYGROUND_URL = "https://cleanpayload.com/playground";
 export declare const FREE_TOOLS_URL = "https://cleanpayload.com/tools";
-export declare const VERSION = "1.1.0";
+export declare const VERSION = "1.1.1";
 export interface ClientConfig {
     apiKey?: string;
     baseUrl: string;

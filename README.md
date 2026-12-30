@@ -29,7 +29,9 @@ Get a key at **[cleanpayload.com/direct-api](https://cleanpayload.com/direct-api
 | Pro | $24/month | 100,000 requests/month | 120 requests/min |
 | Scale | $32/month | 175,000 requests/month | 180 requests/min |
 
-Each tool call counts as one request, and that includes bulk calls, so checking 25 domains with `bulk` costs the same as checking one. We refund requests that fail with a server error (HTTP 5xx). `cleanpayload_usage` and calls that fail local input validation don't use any quota.
+With a Direct API key, a single lookup, including a PDF call, counts as one request. A bulk call counts as one request per item, so checking 25 domains with `bulk` uses 25 requests. Merging feeds with `feed_parser` (`aggregate`) counts one request per feed. Bulk calls still save round trips, and each bulk call uses only one slot of your per-minute limit.
+
+If a bulk call needs more requests than you have left, we reject it with HTTP 402 and charge nothing. We refund requests that fail with a server error (HTTP 5xx). `cleanpayload_usage` and calls that fail local input validation don't use any quota.
 
 ## Quick install
 
@@ -172,7 +174,7 @@ Most tools cover several related lookups. The `endpoint` argument picks one, and
 | --- | --- |
 | `CLEANPAYLOAD_API_KEY is not set` or mentions a placeholder | Put your real key in the `env` block of this server's config and fully restart the client. Desktop apps often don't see variables exported in your shell. |
 | HTTP 401 or 403: key rejected | Copy the whole `cp_live_` key again, without extra quotes or spaces. Keys from RapidAPI or our Chrome extensions don't work here. |
-| HTTP 402: quota exhausted or inactive subscription | Check `cleanpayload_usage`, then get a new key or another plan at [cleanpayload.com/direct-api](https://cleanpayload.com/direct-api). |
+| HTTP 402: quota exhausted, bulk call larger than remaining quota, or inactive subscription | Check `cleanpayload_usage`. A bulk call larger than your remaining quota is rejected and charges nothing, and you can send a smaller batch with the same key. Otherwise, get a new key or another plan at [cleanpayload.com/direct-api](https://cleanpayload.com/direct-api). |
 | HTTP 429: rate limit | Wait the number of seconds shown. Ask your agent to use a `bulk` endpoint instead of many parallel calls. |
 | HTTP 400, 404, or 422 | The API couldn't handle that input. Follow the hint in the message. Private and local addresses aren't reachable. |
 | HTTP 5xx or a timeout | The target site may be slow or down. Try fewer items or pages, or raise `CLEANPAYLOAD_TIMEOUT_MS`. Our live status is at [cleanpayload.com/status](https://cleanpayload.com/status). |
